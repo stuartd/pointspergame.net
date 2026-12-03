@@ -65,11 +65,14 @@ public class TablesService(
         var rows = await leagueTableService.GetResultsAsync(league, unavailableTables);
         if (useMatchPages)
         {
-            rows = await guardianScraper.WithTodaysMatchLinksAsync(rows);
+            rows = await WithTodaysMatchLinksAsync(rows);
         }
 
         return new(rows, [.. unavailableTables.Select(GetLeagueDescription)]);
     }
+
+    public Task<IReadOnlyList<TeamResults>> WithTodaysMatchLinksAsync(IReadOnlyList<TeamResults> rows)
+        => guardianScraper.WithTodaysMatchLinksAsync(rows);
 
     private static bool IsKnownLeague(int leagueId) => Enum.IsDefined(typeof(TableSelection), leagueId);
 
