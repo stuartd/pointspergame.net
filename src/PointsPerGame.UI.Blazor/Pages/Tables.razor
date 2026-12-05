@@ -70,8 +70,8 @@
             <h2 id="appearance-heading">Appearance</h2>
             <p class="body-text">The site defaults to a light theme, you can change the theme with these links:</p>
             <p class="utility-links">
-                <a href="@GetThemeUrl("light")" target="_top">Light theme</a>
-                <a href="@GetThemeUrl("dark")" target="_top">Dark theme</a>
+                <a href="/?mode=light" target="_top">Light theme</a>
+                <a href="/?mode=dark" target="_top">Dark theme</a>
             </p>
         </section>
 
@@ -139,9 +139,6 @@
     [SupplyParameterFromQuery(Name = "match-page")]
     private string? MatchPage { get; set; }
 
-    [SupplyParameterFromQuery(Name = TableLinkQuery.TeamLinkParameter)]
-    private string? TeamLink { get; set; }
-
     private IReadOnlyList<LeagueLink>? links;
     private bool? useMatchPages;
     private int preferenceVersion;
@@ -155,12 +152,13 @@
         null => "Loading…"
     };
 
-    private string GetThemeUrl(string mode) => TableLinkQuery.AddToUrl($"/?mode={mode}", TableLinkQuery.ParseTeamLink(TeamLink));
-
-    private string GetTableUrl(int leagueId) => TableLinkQuery.AddToUrl(
-        $"/tables/{leagueId}",
-        TableLinkQuery.ParseTeamLink(TeamLink),
-        RequestedMatchPages);
+    private string GetTableUrl(int leagueId)
+    {
+        var tableUrl = $"/tables/{leagueId}";
+        return RequestedMatchPages is bool enabled
+            ? $"{tableUrl}?match-page={(enabled ? "true" : "false")}"
+            : tableUrl;
+    }
 
     protected override async Task OnInitializedAsync()
     {
