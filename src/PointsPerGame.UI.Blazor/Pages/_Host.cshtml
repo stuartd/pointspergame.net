@@ -1,7 +1,6 @@
 @page "/"
 @using Microsoft.AspNetCore.Components.Web
 @namespace PointsPerGame.UI.Blazor.Pages
-@model HostModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
 <!DOCTYPE html>
@@ -12,6 +11,7 @@
     <meta name="color-scheme" content="light"/>
     <base href="~/"/>
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/team-link.js" asp-append-version="true"></script>
     <link href="~/css/site.css" rel="stylesheet" asp-append-version="true"/>
     <link href="~/PointsPerGame.UI.Blazor.styles.css" rel="stylesheet" asp-append-version="true"/>
     <link rel="icon" type="image/png" href="favicon.png"/>
@@ -19,7 +19,7 @@
     <component type="typeof(HeadOutlet)" render-mode="ServerPrerendered"/>
 </head>
 <body>
-<component type="typeof(App)" render-mode="ServerPrerendered" param-TeamLink="Model.TeamLink"/>
+<component type="typeof(App)" render-mode="ServerPrerendered"/>
 
 <div id="components-reconnect-modal" class="components-reconnect-hide notice" role="status" aria-live="polite">
     <span class="reconnect-progress">Reconnecting to the server (the ref is checking his watch!)</span>
