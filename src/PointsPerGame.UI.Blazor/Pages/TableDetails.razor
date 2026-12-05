@@ -85,7 +85,7 @@ else
                         }
                         else
                         {
-                            <a href="@GuardianTeamLinks.ForDestination(r.TeamUrl, TeamLink)">@r.TeamName</a>
+                            <a href="@GuardianTeamLinks.ForDestination(r.TeamUrl, teamLink)">@r.TeamName</a>
                         }
                         @if (r.PointsDeducted > 0)
                         {
@@ -150,15 +150,13 @@ else
     [SupplyParameterFromQuery(Name = "match-page")]
     private string? MatchPage { get; set; }
 
-    [CascadingParameter]
-    private TeamLinkDestination TeamLink { get; set; }
-
     private IReadOnlyList<TeamResults>? rows;
     private string? leagueName;
     private string? errorMessage;
     private string? sourceUrl;
     private List<TeamResults> pointDeductions = [];
     private IReadOnlyList<string> unavailableTableNames = [];
+    private TeamLinkDestination teamLink = TeamLinkDestination.Fixtures;
     private int loadVersion;
 
     private string PageTitle => leagueName == null ? "League Table" : $"{leagueName}";
@@ -227,7 +225,14 @@ else
             return;
         }
 
-        // Keep the table visible while the browser resolves its saved preference.
+        // Keep the table visible while the browser resolves its saved preferences.
+        var destination = await ReadTeamLinkAsync();
+        if (requestVersion != loadVersion)
+        {
+            return;
+        }
+
+        teamLink = destination;
         var useMatchPages = await MatchPagePreference.ResolveAsync(JSRuntime, requestedMatchPages);
         if (requestVersion != loadVersion || requestedMatchPages.HasValue || !useMatchPages || errorMessage != null)
         {
@@ -239,6 +244,26 @@ else
         {
             SetRows(matchRows);
         }
+    }
+
+    private async ValueTask<TeamLinkDestination> ReadTeamLinkAsync()
+    {
+        string? preference;
+        try
+        {
+            preference = await JSRuntime.InvokeAsync<string?>("pointsPerGameTeamLink");
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            return TeamLinkDestination.Fixtures;
+        }
+
+        return preference switch
+        {
+            "team" => TeamLinkDestination.Team,
+            "results" => TeamLinkDestination.Results,
+            _ => TeamLinkDestination.Fixtures,
+        };
     }
 
     private void SetRows(IReadOnlyList<TeamResults> tableRows)
