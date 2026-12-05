@@ -1,5 +1,6 @@
 @page "/tables/{leagueId:int}"
 @using System.Net
+@using PointsPerGame.Core.Mappings
 @using PointsPerGame.Core.Models
 @using PointsPerGame.UI.Blazor.Services
 @inject Services.TablesService TablesService
@@ -8,7 +9,7 @@
 <PageTitle>@PageTitle</PageTitle>
 
 <nav class="table-navigation" aria-label="Table links">
-    <a class="home-link" href="/">Home</a>
+    <a class="home-link" href="@HomeUrl">Home</a>
     <h1>@PageTitle</h1>
     @if (sourceUrl != null)
     {
@@ -26,6 +27,7 @@ else if (errorMessage != null)
 }
 else
 {
+    var teamLinkDestination = RequestedTeamLink ?? TeamLinkDestination.Fixtures;
     <div class="table-scroll">
         <table class="teamTable">
             <colgroup>
@@ -84,7 +86,7 @@ else
                         }
                         else
                         {
-                            <a href="@r.TeamUrl">@r.TeamName</a>
+                            <a href="@GuardianTeamLinks.ForDestination(r.TeamUrl, teamLinkDestination)">@r.TeamName</a>
                         }
                         @if (r.PointsDeducted > 0)
                         {
@@ -149,6 +151,9 @@ else
     [SupplyParameterFromQuery(Name = "match-page")]
     private string? MatchPage { get; set; }
 
+    [SupplyParameterFromQuery(Name = TableLinkQuery.TeamLinkParameter)]
+    private string? TeamLink { get; set; }
+
     private IReadOnlyList<TeamResults>? rows;
     private string? leagueName;
     private string? errorMessage;
@@ -161,12 +166,11 @@ else
 
     private bool? RequestedMatchPages => bool.TryParse(MatchPage, out var enabled) ? enabled : null;
 
-    private string TableUrl => $"/tables/{LeagueId}" + (RequestedMatchPages switch
-    {
-        true => "?match-page=true",
-        false => "?match-page=false",
-        null => ""
-    });
+    private TeamLinkDestination? RequestedTeamLink => TableLinkQuery.ParseTeamLink(TeamLink);
+
+    private string HomeUrl => TableLinkQuery.AddToUrl("/", RequestedTeamLink);
+
+    private string TableUrl => TableLinkQuery.AddToUrl($"/tables/{LeagueId}", RequestedTeamLink, RequestedMatchPages);
 
     private bool HasIncompleteTeamDetails => rows?.Any(team =>
         string.IsNullOrWhiteSpace(team.TeamCrest) ||
