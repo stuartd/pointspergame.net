@@ -1,4 +1,5 @@
 using HtmlAgilityPack;
+using PointsPerGame.Core.Mappings;
 using PointsPerGame.Core.Models;
 using System.Globalization;
 using System.Net;
@@ -114,11 +115,11 @@ public sealed class GuardianTableParser
 			throw new InvalidOperationException("Guardian have changed their site again - found an invalid team URL.");
 		}
 
-		if (!uri.AbsolutePath.EndsWith("/fixtures", StringComparison.OrdinalIgnoreCase))
+		if (!uri.AbsolutePath.EndsWith(GuardianTeamLinks.FixturesSuffix, StringComparison.OrdinalIgnoreCase))
 		{
 			var builder = new UriBuilder(uri)
 			{
-				Path = $"{uri.AbsolutePath.TrimEnd('/')}/fixtures",
+				Path = uri.AbsolutePath.TrimEnd('/') + GuardianTeamLinks.FixturesSuffix,
 			};
 
 			uri = builder.Uri;
