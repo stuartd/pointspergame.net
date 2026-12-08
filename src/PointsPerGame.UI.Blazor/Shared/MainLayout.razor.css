@@ -7,7 +7,7 @@
     margin-inline: auto;
 }
 
-.site-shell:has(> .home-page) {
+.site-shell:has(> .home-page, > .settings-page) {
     max-width: 48rem;
     padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 5vw, 6rem) 3rem;
 }

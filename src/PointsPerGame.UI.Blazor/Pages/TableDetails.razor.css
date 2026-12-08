@@ -16,14 +16,24 @@ h1 {
     width: min(100%, 64rem);
 }
 
-.home-link {
+.home-link,
+.settings-link {
+    align-items: center;
+    display: inline-flex;
     font-size: 1.1rem;
+    min-height: 2rem;
+}
+
+.home-link {
     justify-self: start;
 }
 
-.source-link {
-    font-size: 1.1rem;
+.settings-link {
     justify-self: end;
+}
+
+.table-source {
+    margin: 0.5rem 0 0;
 }
 
 .table-scroll {
@@ -144,6 +154,32 @@ h1 {
 
 .unavailable-tables ul {
     margin-bottom: 0;
+}
+
+@media (max-width: 36rem) {
+    .table-navigation {
+        gap: 0.35rem;
+        grid-template-columns: max-content minmax(0, 1fr) max-content;
+    }
+
+    .table-navigation h1 {
+        font-size: clamp(1rem, 4.5vw, 1.5rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .home-link,
+    .settings-link {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 22.5rem) {
+    .table-navigation {
+        margin-inline: -0.5rem;
+        width: calc(100% + 1rem);
+    }
 }
 
 @container (min-width: 30.0625rem) {

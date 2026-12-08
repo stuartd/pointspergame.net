@@ -1,0 +1,124 @@
+@page "/settings"
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Settings | Points Per Game</PageTitle>
+
+<div class="settings-page">
+    <nav aria-label="Settings navigation">
+        <a href="/">Home</a>
+    </nav>
+
+    <h1>Settings</h1>
+    <p class="settings-intro">Changes are saved in this browser.</p>
+
+    <section aria-labelledby="appearance-heading">
+        <h2 id="appearance-heading">Appearance</h2>
+        <fieldset disabled="@(preferences is null)">
+            <legend>Theme</legend>
+            @foreach (var option in themes)
+            {
+                <label class="settings-option">
+                    <input type="radio" name="theme" value="@option.Value"
+                           checked="@(preferences?.Theme == option.Value)"
+                           @onchange='() => UpdateAsync("set", "theme", option.Value)' />
+                    @option.Label
+                </label>
+            }
+        </fieldset>
+    </section>
+
+    <section aria-labelledby="team-links-heading">
+        <h2 id="team-links-heading">Team links</h2>
+        <fieldset disabled="@(preferences is null)">
+            <legend>Usual Guardian destination for team names</legend>
+            @foreach (var option in teamLinks)
+            {
+                <label class="settings-option">
+                    <input type="radio" name="team-link" value="@option.Value"
+                           checked="@(preferences?.TeamLink == option.Value)"
+                           @onchange='() => UpdateAsync("set", "teamLink", option.Value)' />
+                    @option.Label
+                </label>
+            }
+        </fieldset>
+
+        <label class="settings-option match-page-option">
+            <input type="checkbox" checked="@(preferences?.MatchPage == true)"
+                   disabled="@(preferences is null)" aria-describedby="match-page-help"
+                   @onchange='args => UpdateAsync("set", "matchPage", args.Value is true)' />
+            Open today's match when available
+        </label>
+        <p class="settings-help" id="match-page-help">If that team has no match link today, use the destination above.</p>
+    </section>
+
+    <button class="reset-settings" type="button" disabled="@(preferences is null)"
+            @onclick='() => UpdateAsync("reset")'>Reset settings to defaults</button>
+    <p class="settings-status" role="status">@statusMessage</p>
+</div>
+
+@code {
+    private const string BrowserApi = "pointsPerGamePreferences.";
+
+    private static readonly (string Value, string Label)[] themes =
+    [
+        ("light", "Light"),
+        ("dark", "Dark"),
+    ];
+
+    private static readonly (string Value, string Label)[] teamLinks =
+    [
+        ("fixtures", "Fixtures (default)"),
+        ("results", "Results"),
+        ("team", "Team overview"),
+    ];
+
+    private BrowserPreferences? preferences;
+    private string statusMessage = "Loading settings…";
+    private int updateVersion;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            preferences = await JSRuntime.InvokeAsync<BrowserPreferences>(BrowserApi + "read");
+            statusMessage = string.Empty;
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            statusMessage = "Settings could not be loaded. Reload this page to try again.";
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task UpdateAsync(string action, params object?[] arguments)
+    {
+        var version = ++updateVersion;
+        try
+        {
+            var result = await JSRuntime.InvokeAsync<PreferenceUpdate>(BrowserApi + action, arguments);
+            if (version == updateVersion)
+            {
+                preferences = result.Preferences;
+                statusMessage = result.Saved
+                    ? "Saved in this browser."
+                    : "Applied for this visit. The browser could not save your settings.";
+            }
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            if (version == updateVersion)
+            {
+                statusMessage = "Settings could not be updated. Reload this page to try again.";
+            }
+        }
+    }
+
+    private sealed record BrowserPreferences(string Theme, string TeamLink, bool MatchPage);
+    private sealed record PreferenceUpdate(bool Saved, BrowserPreferences Preferences);
+}

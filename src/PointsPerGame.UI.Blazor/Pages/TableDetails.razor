@@ -11,10 +11,7 @@
 <nav class="table-navigation" aria-label="Table links">
     <a class="home-link" href="/">Home</a>
     <h1>@PageTitle</h1>
-    @if (sourceUrl != null)
-    {
-        <a class="source-link" href="@sourceUrl" target="_blank" rel="noopener noreferrer">Source</a>
-    }
+    <a class="settings-link" href="/settings">Settings</a>
 </nav>
 
 @if (rows == null)
@@ -125,7 +122,7 @@ else
 
         @if (HasIncompleteTeamDetails)
         {
-            <p class="team-data-note">Team crests and fixture links are shown where they’re available from the source data.</p>
+            <p class="team-data-note">Team crests and links are shown where they’re available from the source data.</p>
         }
     </div>
 
@@ -141,6 +138,11 @@ else
             </ul>
         </aside>
     }
+}
+
+@if (sourceUrl != null)
+{
+    <p class="table-source"><a href="@sourceUrl">Source data</a></p>
 }
 
 @code {
@@ -251,7 +253,7 @@ else
         string? preference;
         try
         {
-            preference = await JSRuntime.InvokeAsync<string?>("pointsPerGameTeamLink");
+            preference = await JSRuntime.InvokeAsync<string?>("pointsPerGamePreferences.readTeamLink");
         }
         catch (Exception exception) when (exception is JSException or JSDisconnectedException)
         {

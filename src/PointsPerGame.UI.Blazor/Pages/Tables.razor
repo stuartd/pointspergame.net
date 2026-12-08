@@ -13,6 +13,7 @@
     <header class="page-intro">
         <h1>Points Per Game</h1>
         <p class="tagline">Football league tables, sorted by points per game.</p>
+        <a class="settings-link" href="/settings">Settings</a>
     </header>
 
     <hr class="intro-divider" />
@@ -66,17 +67,6 @@
 
         <hr class="intro-divider" />
 
-        <section class="page-section" aria-labelledby="appearance-heading">
-            <h2 id="appearance-heading">Appearance</h2>
-            <p class="body-text">The site defaults to a light theme, you can change the theme with these links:</p>
-            <p class="utility-links">
-                <a href="/?mode=light" target="_top">Light theme</a>
-                <a href="/?mode=dark" target="_top">Dark theme</a>
-            </p>
-        </section>
-
-        <hr class="intro-divider" />
-
         <section class="page-section" aria-labelledby="contact-heading">
             <h2 id="contact-heading">Contact</h2>
             <p class="body-text">Having a problem? Got any ideas for improvements?</p>
@@ -104,23 +94,6 @@
             <p class="body-text">Build: <code class="body-code">@GetLastCommitService.LastShortCommitId</code></p>
             <p class="body-text"><a href="https://github.com/stuartd/pointspergame.net">Site code</a></p>
         </section>
-
-        <hr class="intro-divider" />
-
-        <section class="page-section" aria-labelledby="experiments-heading">
-            <h1 id="experiments-heading">Experimental features</h1>
-            <h2 id="experiments-team-link">Team link experiment</h2>
-            <br />
-            <p class="body-text">This experiment allows you to change how team links behave on the site.<br />
-                Click the links below to try it out or go back to the default.</p>
-            <br />
-            <p class="utility-links">
-                <a href="/?match-page=true" target="_top">[Experiment] The team link opens today's match page (when there is one)</a>
-                <a href="/?match-page=false" target="_top">The team link always opens the fixtures page [default]</a>
-            </p>
-            <br />
-            <p class="body-text">Current setting: @MatchPageSetting</p>
-        </section>
     }
 </div>
 
@@ -140,17 +113,8 @@
     private string? MatchPage { get; set; }
 
     private IReadOnlyList<LeagueLink>? links;
-    private bool? useMatchPages;
-    private int preferenceVersion;
 
     private bool? RequestedMatchPages => bool.TryParse(MatchPage, out var enabled) ? enabled : null;
-
-    private string MatchPageSetting => useMatchPages switch
-    {
-        true => "Today's match when available",
-        false => "Team fixtures",
-        null => "Loading…"
-    };
 
     private string GetTableUrl(int leagueId)
     {
@@ -167,16 +131,9 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        var version = ++preferenceVersion;
-        useMatchPages = RequestedMatchPages;
-
-        if (RendererInfo.IsInteractive)
+        if (RendererInfo.IsInteractive && RequestedMatchPages is bool requested)
         {
-            var resolved = await MatchPagePreference.ResolveAsync(JSRuntime, useMatchPages);
-            if (version == preferenceVersion)
-            {
-                useMatchPages = resolved;
-            }
+            await MatchPagePreference.ResolveAsync(JSRuntime, requested);
         }
     }
 }
