@@ -3,7 +3,6 @@
 @using PointsPerGame.Core.Models
 @using PointsPerGame.Core.Services
 @using PointsPerGame.UI.Blazor.Services
-@inject TeamCatalogue Catalogue
 @inject IJSRuntime JSRuntime
 
 <PageTitle>My teams</PageTitle>
@@ -12,7 +11,7 @@
     <a href="/">Home</a>
     <h1>My teams</h1>
 
-    @if (savedTeams is null)
+    @if (savedNames is null)
     {
         <p role="status">@(feedback ?? "Loading your teams…")</p>
     }
@@ -20,20 +19,19 @@
     {
         <section aria-labelledby="saved-teams-heading">
             <h2 id="saved-teams-heading">Saved teams</h2>
-            @if (savedTeams.Length == 0)
+            @if (savedNames.Length == 0)
             {
                 <p>No teams saved yet.</p>
             }
             else
             {
                 <ul class="teams">
-                    @foreach (var team in savedTeams.OrderBy(team => team.Name, StringComparer.CurrentCultureIgnoreCase))
+                    @foreach (var name in savedNames.OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase))
                     {
-                        <li @key="team.Key">
-                            <div>@team.Name <span class="team-group">@GetTeamGroup(team)</span></div>
-                            <button type="button" disabled="@updating"
-                                    aria-label="@($"Remove {team.Name} ({GetTeamGroup(team)})")"
-                                    @onclick="() => UpdateAsync(team, add: false)">Remove</button>
+                        <li @key="name">
+                            @TeamLabel(name, teamsByName.GetValueOrDefault(name))
+                            <button type="button" disabled="@updating" aria-label="@($"Remove {name}")"
+                                    @onclick="() => UpdateAsync(name, add: false)">Remove</button>
                         </li>
                     }
                 </ul>
@@ -49,23 +47,25 @@
             @if (!string.IsNullOrWhiteSpace(search))
             {
                 var matches = SearchTeams(search.Trim());
-                if (matches.Length > 0)
+                if (matches.Length == 0)
+                {
+                    <p>No teams match your search.</p>
+                }
+                else
                 {
                     <ul class="teams" aria-label="Matching teams">
                         @foreach (var team in matches.Take(SearchLimit))
                         {
-                            var isSaved = savedTeams.Any(saved => saved.Key == team.Key);
-                            <li @key="team.Key">
-                                <div>@team.Name <span class="team-group">@GetTeamGroup(team)</span></div>
-                                @if (isSaved)
+                            <li @key="team.Name">
+                                @TeamLabel(team.Name, team)
+                                @if (savedNames.Contains(team.Name))
                                 {
                                     <span class="added-team">Added</span>
                                 }
                                 else
                                 {
-                                    <button type="button" disabled="@updating"
-                                            aria-label="@($"Add {team.Name} ({GetTeamGroup(team)})")"
-                                            @onclick="() => UpdateAsync(team, add: true)">Add</button>
+                                    <button type="button" disabled="@updating" aria-label="@($"Add {team.Name}")"
+                                            @onclick="() => UpdateAsync(team.Name, add: true)">Add</button>
                                 }
                             </li>
                         }
@@ -75,19 +75,6 @@
                         <p>Showing @SearchLimit of @matches.Length matches. Keep typing to narrow the results.</p>
                     }
                 }
-                else if (clubs is not null)
-                {
-                    <p>No teams match your search.</p>
-                }
-
-                @if (clubs is null)
-                {
-                    <p role="status">Loading club teams…</p>
-                }
-                else if (clubs.HasUnavailableLeagues)
-                {
-                    <p>Some club teams are temporarily unavailable.</p>
-                }
             }
         </section>
     }
@@ -95,8 +82,10 @@
 
 @code {
     private const int SearchLimit = 10;
-    private ClubCatalogue? clubs;
-    private CatalogueTeam[]? savedTeams;
+    private static readonly IReadOnlyDictionary<string, CatalogueTeam> teamsByName =
+        TeamCatalogue.All.ToDictionary(team => team.Name, StringComparer.Ordinal);
+
+    private string[]? savedNames;
     private ElementReference searchInput;
     private string search = "";
     private bool updating;
@@ -111,13 +100,11 @@
 
         try
         {
-            savedTeams = await JSRuntime.InvokeAsync<CatalogueTeam[]>("myTeams.read");
+            savedNames = await JSRuntime.InvokeAsync<string[]>("myTeams.read");
         }
         catch (JSException)
         {
             feedback = "My teams needs access to browser storage. Allow storage for this site and reload.";
-            StateHasChanged();
-            return;
         }
         catch (JSDisconnectedException)
         {
@@ -125,18 +112,15 @@
         }
 
         StateHasChanged();
-        clubs = await Catalogue.GetClubsAsync();
-        StateHasChanged();
     }
 
-    private CatalogueTeam[] SearchTeams(string query) =>
-        [.. TeamCatalogue.International.Concat(clubs?.Teams ?? [])
+    private static CatalogueTeam[] SearchTeams(string query) =>
+        [.. TeamCatalogue.All
             .Where(team => CultureInfo.InvariantCulture.CompareInfo.IndexOf(
                 team.Name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
-            .DistinctBy(team => team.Key)
             .OrderBy(team => team.Name, StringComparer.CurrentCultureIgnoreCase)];
 
-    private async Task UpdateAsync(CatalogueTeam team, bool add)
+    private async Task UpdateAsync(string name, bool add)
     {
         if (updating)
         {
@@ -147,8 +131,8 @@
         feedback = null;
         try
         {
-            savedTeams = await JSRuntime.InvokeAsync<CatalogueTeam[]>("myTeams.update", team, add);
-            feedback = add ? $"Added {team.Name}." : $"Removed {team.Name}.";
+            savedNames = await JSRuntime.InvokeAsync<string[]>("myTeams.update", name, add);
+            feedback = add ? $"Added {name}." : $"Removed {name}.";
             await searchInput.FocusAsync();
         }
         catch (JSException)
@@ -163,6 +147,20 @@
             updating = false;
         }
     }
+
+    private RenderFragment TeamLabel(string name, CatalogueTeam? team) => @<div class="team-label">
+        @if (team?.CrestUrl is { } crestUrl)
+        {
+            <img src="@crestUrl" width="20" height="20" alt="" />
+        }
+        <div>
+            @name
+            @if (team is not null)
+            {
+                <span class="team-group">@GetTeamGroup(team)</span>
+            }
+        </div>
+    </div>;
 
     private static string? GetTeamGroup(CatalogueTeam team) =>
         team.League is { } league ? TablesService.GetLeagueName((int)league) : "International";

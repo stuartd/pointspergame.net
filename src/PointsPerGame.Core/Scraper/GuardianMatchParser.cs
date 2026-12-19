@@ -44,9 +44,15 @@ internal sealed class GuardianMatchParser
 
         public static string? FindUrlForTeam(IReadOnlyList<Match> matches, TeamResults team)
         {
-            if (team.PaTeamId is { } id)
+            const string crestPath = "/img/sport/football/crests/";
+            if (Uri.TryCreate(team.TeamCrest, UriKind.Absolute, out var crest) &&
+                crest.AbsolutePath.StartsWith(crestPath, StringComparison.Ordinal))
             {
-                return matches.FirstOrDefault(match => match.HomeTeam?.Id == id || match.AwayTeam?.Id == id)?.Url;
+                var id = Path.GetFileNameWithoutExtension(crest.AbsolutePath);
+                if (id.Length > 0 && id.All(char.IsAsciiDigit))
+                {
+                    return matches.FirstOrDefault(match => match.HomeTeam?.Id == id || match.AwayTeam?.Id == id)?.Url;
+                }
             }
 
             var urls = matches.Where(match => MatchesName(match.HomeTeam) || MatchesName(match.AwayTeam))

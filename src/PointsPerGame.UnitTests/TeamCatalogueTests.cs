@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using PointsPerGame.Core.Models;
 using PointsPerGame.Core.Names;
 using PointsPerGame.Core.Services;
 using Shouldly;
@@ -9,67 +8,36 @@ namespace PointsPerGame.UnitTests;
 public class TeamCatalogueTests
 {
     [Test]
-    public void International_Catalogue_Retains_Teams_Without_Guardian_Links()
+    public void All_Teams_Have_Unique_Names()
     {
-        var teams = TeamCatalogue.International;
+        var names = TeamCatalogue.All.Select(team => team.Name).ToArray();
 
-        teams.Count.ShouldBe(115);
-        teams.Select(team => team.Key).Distinct().Count().ShouldBe(115);
-        teams.Where(team => team.Identifier is null).Select(team => team.Name)
-            .ShouldBe(["Grenada", "India", "Nicaragua", "Trinidad and Tobago", "Zimbabwe"]);
-        teams.Single(team => team.Name == "India").Key.ShouldBe("pa:37332");
-        teams.Single(team => team.Name == "Netherlands").Identifier.ShouldBe("holland");
+        names.All(name => !string.IsNullOrWhiteSpace(name)).ShouldBeTrue();
+        names.Distinct(StringComparer.OrdinalIgnoreCase).Count().ShouldBe(names.Length);
     }
 
     [Test]
-    public async Task Clubs_Keep_Linkless_Teams_And_Return_Available_Leagues()
+    public void Catalogue_Contains_Clubs_From_All_Supported_Leagues()
     {
-        var catalogue = await new TeamCatalogue(new ClubResults()).GetClubsAsync();
+        var leagues = TeamCatalogue.All
+            .Where(team => team.League.HasValue)
+            .Select(team => team.League!.Value)
+            .ToHashSet();
 
-        catalogue.HasUnavailableLeagues.ShouldBeTrue();
-        var bournemouth = catalogue.Teams.Single(team => team.Name == "Bournemouth");
-        bournemouth.Key.ShouldBe("pa:1260");
-        bournemouth.Identifier.ShouldBe("bournemouth");
-        bournemouth.League.ShouldBe(TableSelection.EnglishPremierLeague);
-        var racing = catalogue.Teams.Single(team => team.Name == "Racing Santander");
-        racing.Key.ShouldBe("pa:26304");
-        racing.Identifier.ShouldBeNull();
-        racing.League.ShouldBe(TableSelection.LaLiga);
+        leagues.SetEquals(LeagueLists.AllLeagues).ShouldBeTrue();
+
+        var team = TeamCatalogue.All.Single(team => team.Name == "AC Milan");
+        team.League.ShouldBe(TableSelection.SerieA);
+        team.PaTeamId.ShouldBe("26368");
+        team.CrestUrl.ShouldNotBeNullOrWhiteSpace();
     }
 
     [Test]
-    public void Clubs_Without_PA_IDs_Or_Links_Can_Be_Distinguished_By_League()
+    public void Catalogue_Keeps_The_International_Teams_From_Issue_48()
     {
-        var englishTeam = new CatalogueTeam("United", null, null, TableSelection.EnglishLeagueOne);
-        var scottishTeam = englishTeam with { League = TableSelection.ScottishLeagueOne };
+        var teams = TeamCatalogue.All.Where(team => team.League is null).ToArray();
 
-        englishTeam.Key.ShouldNotBe(scottishTeam.Key);
-    }
-
-    private sealed class ClubResults : IResultsDataSource
-    {
-        public ValueTask<IReadOnlyList<TeamResults>> GetResultsAsync(TableSelection tableSelection) =>
-            ValueTask.FromResult<IReadOnlyList<TeamResults>>(tableSelection switch
-            {
-                TableSelection.EnglishPremierLeague =>
-                [
-                    new()
-                    {
-                        TeamName = "AFC Bournemouth",
-                        TeamCrest = "https://i.guim.co.uk/img/sport/football/crests/1260.png?width=20",
-                        TeamUrl = "https://www.theguardian.com/football/bournemouth/fixtures",
-                    },
-                ],
-                TableSelection.LaLiga =>
-                [
-                    new()
-                    {
-                        TeamName = "Racing Santander",
-                        TeamCrest = "https://i.guim.co.uk/img/sport/football/crests/26304.png?width=20",
-                    },
-                ],
-                TableSelection.ScottishLeagueTwo => throw new HttpRequestException(),
-                _ => [],
-            });
+        teams.Length.ShouldBe(115);
+        teams.Single(team => team.Name == "India").PaTeamId.ShouldBe("37332");
     }
 }

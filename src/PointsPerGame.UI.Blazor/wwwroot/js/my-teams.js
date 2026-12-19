@@ -8,10 +8,16 @@
         }
 
         try {
-            const teams = JSON.parse(stored);
-            return Array.isArray(teams)
-                ? teams.filter(team => typeof team?.key === "string" && typeof team.name === "string")
-                : [];
+            const entries = JSON.parse(stored);
+            if (!Array.isArray(entries)) {
+                return [];
+            }
+
+            // Earlier versions stored team objects with the name included.
+            const names = entries
+                .map(entry => typeof entry === "string" ? entry : entry?.name)
+                .filter(name => typeof name === "string" && name.trim().length > 0);
+            return [...new Set(names)];
         } catch (error) {
             if (error instanceof SyntaxError) {
                 return [];
@@ -21,14 +27,17 @@
         }
     }
 
-    function update(team, add) {
-        const teams = read().filter(saved => saved.key !== team.key);
+    function update(name, add) {
+        const names = new Set(read());
         if (add) {
-            teams.push(team);
+            names.add(name);
+        } else {
+            names.delete(name);
         }
 
-        localStorage.setItem(storageKey, JSON.stringify(teams));
-        return teams;
+        const saved = [...names];
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+        return saved;
     }
 
     window.myTeams = { read, update };
