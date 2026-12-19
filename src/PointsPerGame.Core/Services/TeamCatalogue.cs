@@ -1,52 +1,27 @@
 using PointsPerGame.Core.Models;
 using PointsPerGame.Core.Names;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace PointsPerGame.Core.Services;
 
-public sealed record ClubCatalogue(IReadOnlyList<CatalogueTeam> Teams, bool HasUnavailableLeagues);
-
-public sealed class TeamCatalogue(IResultsDataSource dataSource)
+public static class TeamCatalogue
 {
-    public static IReadOnlyList<CatalogueTeam> International => InternationalTeams.All;
+    // Clubs come from Guardian tables and match data. International IDs come from GitHub issue #48.
+    public static IReadOnlyList<CatalogueTeam> All { get; } = LoadTeams();
 
-    public async Task<ClubCatalogue> GetClubsAsync()
+    private static IReadOnlyList<CatalogueTeam> LoadTeams()
     {
-        var leagues = await Task.WhenAll(LeagueLists.AllLeagues.Select(GetLeagueTeamsAsync));
-        var clubs = leagues
-            .OfType<CatalogueTeam[]>()
-            .SelectMany(teams => teams)
-            .DistinctBy(team => team.Key)
-            .ToArray();
-        return new(clubs, leagues.Contains(null));
-    }
-
-    private async Task<CatalogueTeam[]?> GetLeagueTeamsAsync(TableSelection league)
-    {
-        try
+        const string resource = "PointsPerGame.Core.Data.teams.json";
+        using var stream = typeof(TeamCatalogue).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException("The team catalogue is missing.");
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
-            var rows = await dataSource.GetResultsAsync(league);
-            return [.. rows.Select(team => new CatalogueTeam(
-                TeamNameAliases.GetTeamDisplayName(team.TeamName),
-                team.PaTeamId,
-                GetGuardianIdentifier(team.TeamUrl),
-                league))];
-        }
-        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or OperationCanceledException)
-        {
-            return null;
-        }
-    }
+            Converters = { new JsonStringEnumConverter<TableSelection>() },
+        };
 
-    private static string? GetGuardianIdentifier(string fixturesUrl)
-    {
-        if (!Uri.TryCreate(fixturesUrl, UriKind.Absolute, out var uri) ||
-            !uri.Host.Equals("www.theguardian.com", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-
-        return uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries) is ["football", var identifier, "fixtures"]
-            ? identifier
-            : null;
+        var teams = JsonSerializer.Deserialize<CatalogueTeam[]>(stream, options)
+            ?? throw new InvalidOperationException("The team catalogue is empty.");
+        return Array.AsReadOnly(teams);
     }
 }

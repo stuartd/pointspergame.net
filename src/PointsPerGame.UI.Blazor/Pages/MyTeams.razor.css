@@ -57,6 +57,17 @@ button:enabled {
     padding: 0.5rem 0;
 }
 
+.team-label {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.team-label img {
+    flex: none;
+    object-fit: contain;
+}
+
 .team-group,
 .added-team {
     color: var(--muted-text);
