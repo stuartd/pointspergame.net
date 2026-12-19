@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 builder.Services.AddScoped<TablesService>();
+builder.Services.AddScoped<TeamCatalogue>();
 builder.Services.AddScoped<ILeagueTableService, LeagueTableService>();
 builder.Services.AddSingleton<GuardianScraper>();
 builder.Services.AddSingleton<IResultsDataSource>(services => services.GetRequiredService<GuardianScraper>());

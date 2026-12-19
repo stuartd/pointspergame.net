@@ -17,6 +17,22 @@ public sealed record TeamResults
 	public int Points { get; init; }
 	public int PointsDeducted { get; init; }
 
+	public string? PaTeamId
+	{
+		get
+		{
+			const string crestPath = "/img/sport/football/crests/";
+			if (!Uri.TryCreate(TeamCrest, UriKind.Absolute, out var crest) ||
+				!crest.AbsolutePath.StartsWith(crestPath, StringComparison.Ordinal))
+			{
+				return null;
+			}
+
+			var id = Path.GetFileNameWithoutExtension(crest.AbsolutePath);
+			return id.Length > 0 && id.All(char.IsAsciiDigit) ? id : null;
+		}
+	}
+
 	public int GoalDifference => GoalsScored - GoalsConceded;
 
 	public int PointsBeforeDeduction => Points + PointsDeducted;
