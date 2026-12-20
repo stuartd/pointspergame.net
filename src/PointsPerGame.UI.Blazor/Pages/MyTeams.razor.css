@@ -75,6 +75,8 @@ button:enabled {
 }
 
 .team-group {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
     margin-top: 0.2rem;
 }

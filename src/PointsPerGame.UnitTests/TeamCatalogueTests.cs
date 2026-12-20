@@ -25,10 +25,13 @@ public class TeamCatalogueTests
             .ToHashSet();
 
         leagues.SetEquals(LeagueLists.AllLeagues).ShouldBeTrue();
+        TeamCatalogue.All.Where(team => team.League.HasValue)
+            .All(team => !string.IsNullOrWhiteSpace(team.GuardianSlug)).ShouldBeTrue();
 
         var team = TeamCatalogue.All.Single(team => team.Name == "AC Milan");
         team.League.ShouldBe(TableSelection.SerieA);
         team.PaTeamId.ShouldBe("26368");
+        team.GuardianSlug.ShouldBe("acmilan");
         team.CrestUrl.ShouldNotBeNullOrWhiteSpace();
     }
 
@@ -38,6 +41,10 @@ public class TeamCatalogueTests
         var teams = TeamCatalogue.All.Where(team => team.League is null).ToArray();
 
         teams.Length.ShouldBe(115);
-        teams.Single(team => team.Name == "India").PaTeamId.ShouldBe("37332");
+        teams.Single(team => team.Name == "England").GuardianSlug.ShouldBe("england");
+
+        var india = teams.Single(team => team.Name == "India");
+        india.PaTeamId.ShouldBe("37332");
+        india.GuardianSlug.ShouldBeNull();
     }
 }

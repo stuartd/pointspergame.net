@@ -11,6 +11,9 @@ public static class GuardianTeamLinks
 {
     public const string FixturesSuffix = "/fixtures";
 
+    public static string FixturesForTeam(string guardianSlug) =>
+        $"https://www.theguardian.com/football/{Uri.EscapeDataString(guardianSlug)}{FixturesSuffix}";
+
     public static string ForDestination(string teamUrl, TeamLinkDestination destination)
     {
         var suffix = destination switch

@@ -14,7 +14,8 @@ public class GuardianTeamLinksTests
         const string teamUrl = "https://www.theguardian.com/football/arsenal";
         const string queryAndFragment = "?source=table#content";
 
-        GuardianTeamLinks.ForDestination($"{teamUrl}/fixtures{queryAndFragment}", destination)
+        var fixturesUrl = GuardianTeamLinks.FixturesForTeam("arsenal");
+        GuardianTeamLinks.ForDestination($"{fixturesUrl}{queryAndFragment}", destination)
             .ShouldBe($"{teamUrl}{expectedSuffix}{queryAndFragment}");
     }
 
