@@ -1,5 +1,6 @@
 @page "/my-teams"
 @using System.Globalization
+@using PointsPerGame.Core.Mappings
 @using PointsPerGame.Core.Models
 @using PointsPerGame.Core.Services
 @using PointsPerGame.UI.Blazor.Services
@@ -154,7 +155,17 @@
             <img src="@crestUrl" width="20" height="20" alt="" />
         }
         <div>
-            @name
+            @{
+                var fixturesUrl = team?.GuardianSlug is { } slug ? GuardianTeamLinks.FixturesForTeam(slug) : null;
+            }
+            @if (fixturesUrl is not null)
+            {
+                <a href="@GuardianTeamLinks.ForDestination(fixturesUrl, TeamLinkDestination.Team)">@name</a>
+            }
+            else
+            {
+                @name
+            }
             @if (team is not null)
             {
                 <span class="team-group">
@@ -165,7 +176,13 @@
                     }
                     else
                     {
-                        @:International
+                        <span>International</span>
+                    }
+                    @if (fixturesUrl is not null)
+                    {
+                        <a href="@fixturesUrl" aria-label="@($"Fixtures for {name} on The Guardian")">Fixtures</a>
+                        <a href="@GuardianTeamLinks.ForDestination(fixturesUrl, TeamLinkDestination.Results)"
+                           aria-label="@($"Results for {name} on The Guardian")">Results</a>
                     }
                 </span>
             }

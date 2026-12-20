@@ -8,6 +8,7 @@ namespace PointsPerGame.Core.Services;
 public static class TeamCatalogue
 {
     // Clubs come from Guardian tables and match data. International IDs come from GitHub issue #48.
+    // Guardian slugs are matched to the PA team IDs in its competition tables.
     public static IReadOnlyList<CatalogueTeam> All { get; } = LoadTeams();
 
     private static IReadOnlyList<CatalogueTeam> LoadTeams()
