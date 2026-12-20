@@ -12,6 +12,7 @@ builder.Services.AddScoped<TablesService>();
 builder.Services.AddScoped<ILeagueTableService, LeagueTableService>();
 builder.Services.AddSingleton<GuardianScraper>();
 builder.Services.AddSingleton<IResultsDataSource>(services => services.GetRequiredService<GuardianScraper>());
+builder.Services.AddSingleton<LiveTeamCatalogue>();
 builder.Services.AddScoped<TableAvailabilityChecker>();
 builder.Services.AddSingleton<TableAvailabilityCache>();
 builder.Services.AddHttpClient();

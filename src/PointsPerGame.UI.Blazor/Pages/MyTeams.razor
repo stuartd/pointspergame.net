@@ -5,6 +5,7 @@
 @using PointsPerGame.Core.Services
 @using PointsPerGame.UI.Blazor.Services
 @inject IJSRuntime JSRuntime
+@inject LiveTeamCatalogue LiveTeamCatalogue
 
 <PageTitle>My teams</PageTitle>
 
@@ -42,7 +43,7 @@
         <section aria-labelledby="add-team-heading">
             <h2 id="add-team-heading"><label for="team-search">Add a team</label></h2>
             <input id="team-search" type="search" placeholder="Search by team name" autocomplete="off"
-                   @bind="search" @bind:event="oninput" @ref="searchInput" />
+                   @bind="search" @bind:event="oninput" @bind:after="RefreshMissingTeamsAsync" @ref="searchInput" />
             <p role="status">@feedback</p>
 
             @if (!string.IsNullOrWhiteSpace(search))
@@ -50,7 +51,7 @@
                 var matches = SearchTeams(search.Trim());
                 if (matches.Length == 0)
                 {
-                    <p>No teams match your search.</p>
+                    <p role="status">@(refreshingCatalogue ? "Checking current league tables…" : "No teams match your search.")</p>
                 }
                 else
                 {
@@ -83,13 +84,13 @@
 
 @code {
     private const int SearchLimit = 10;
-    private static readonly IReadOnlyDictionary<string, CatalogueTeam> teamsByName =
-        TeamCatalogue.All.ToDictionary(team => team.Name, StringComparer.Ordinal);
+    private IReadOnlyDictionary<string, CatalogueTeam> teamsByName = TeamCatalogue.ByName;
 
     private string[]? savedNames;
     private ElementReference searchInput;
     private string search = "";
     private bool updating;
+    private bool refreshingCatalogue;
     private string? feedback;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -112,11 +113,42 @@
             return;
         }
 
+        var catalogueRefresh = savedNames is { } names
+            ? RefreshCatalogueAsync(missingTeam: names.Any(name => !teamsByName.ContainsKey(name)))
+            : Task.CompletedTask;
+        StateHasChanged();
+        await catalogueRefresh;
         StateHasChanged();
     }
 
-    private static CatalogueTeam[] SearchTeams(string query) =>
-        [.. TeamCatalogue.All
+    private Task RefreshMissingTeamsAsync()
+    {
+        var query = search.Trim();
+        return query.Length > 0 && SearchTeams(query).Length == 0
+            ? RefreshCatalogueAsync(missingTeam: true)
+            : Task.CompletedTask;
+    }
+
+    private async Task RefreshCatalogueAsync(bool missingTeam)
+    {
+        if (refreshingCatalogue)
+        {
+            return;
+        }
+
+        refreshingCatalogue = true;
+        try
+        {
+            teamsByName = await LiveTeamCatalogue.GetTeamsAsync(missingTeam);
+        }
+        finally
+        {
+            refreshingCatalogue = false;
+        }
+    }
+
+    private CatalogueTeam[] SearchTeams(string query) =>
+        [.. teamsByName.Values
             .Where(team => CultureInfo.InvariantCulture.CompareInfo.IndexOf(
                 team.Name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
             .OrderBy(team => team.Name, StringComparer.CurrentCultureIgnoreCase)];
