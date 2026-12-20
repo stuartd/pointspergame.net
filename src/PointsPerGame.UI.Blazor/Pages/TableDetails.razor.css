@@ -105,6 +105,18 @@ h1 {
     background-color: var(--table-row-even);
 }
 
+.teamTable tbody tr.saved-team {
+    background-color: var(--table-saved-team-background);
+}
+
+.saved-team td:first-child {
+    box-shadow: inset 2px 0 var(--table-saved-team-accent);
+}
+
+.saved-team .team-column {
+    text-shadow: 0.02em 0 currentColor;
+}
+
 .teamTable img {
     height: 0.9rem;
     max-width: 0.9375rem;

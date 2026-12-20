@@ -72,7 +72,8 @@ else
             {
                 var r = rows[rowIndex];
                 var footnoteNumber = GetPointDeductionFootnoteNumber(r);
-                <tr id="@(footnoteNumber > 0 ? $"point-deduction-team-{footnoteNumber}" : null)">
+                <tr id="@(footnoteNumber > 0 ? $"point-deduction-team-{footnoteNumber}" : null)"
+                    class="@(savedTeamNames.Contains(r.TeamName) ? "saved-team" : null)">
                     <td class="crest-column"><img src="@r.TeamCrest" alt="" /></td>
                     <td class="position-column">@(rowIndex + 1)</td>
                     <td class="team-column">
@@ -152,6 +153,7 @@ else
     [SupplyParameterFromQuery(Name = "match-page")]
     private string? MatchPage { get; set; }
 
+    private readonly HashSet<string> savedTeamNames = new(StringComparer.Ordinal);
     private IReadOnlyList<TeamResults>? rows;
     private string? leagueName;
     private string? errorMessage;
@@ -245,6 +247,30 @@ else
         if (requestVersion == loadVersion)
         {
             SetRows(matchRows);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        string[] names;
+        try
+        {
+            names = await JSRuntime.InvokeAsync<string[]>("myTeams.read");
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            return;
+        }
+
+        if (names.Length > 0)
+        {
+            savedTeamNames.UnionWith(names);
+            StateHasChanged();
         }
     }
 

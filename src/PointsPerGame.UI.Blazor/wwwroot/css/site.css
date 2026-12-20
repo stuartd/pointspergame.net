@@ -17,6 +17,8 @@
     --table-heading-text: #242424;
     --table-row-even: #eeeeee;
     --table-row-odd: #fafafa;
+    --table-saved-team-accent: #707070;
+    --table-saved-team-background: #ffffff;
     --text-color: #292929;
 }
 
@@ -39,6 +41,8 @@
     --table-heading-text: #dfe7ee;
     --table-row-even: #29323d;
     --table-row-odd: #252d37;
+    --table-saved-team-accent: #929292;
+    --table-saved-team-background: #222222;
     --text-color: #d5dce3;
 }
 
