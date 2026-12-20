@@ -1,5 +1,6 @@
 using PointsPerGame.Core.Models;
 using PointsPerGame.Core.Names;
+using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -10,6 +11,9 @@ public static class TeamCatalogue
     // Clubs come from Guardian tables and match data. International IDs come from GitHub issue #48.
     // Guardian slugs are matched to the PA team IDs in its competition tables.
     public static IReadOnlyList<CatalogueTeam> All { get; } = LoadTeams();
+
+    public static IReadOnlyDictionary<string, CatalogueTeam> ByName { get; } =
+        All.ToFrozenDictionary(team => team.Name, StringComparer.Ordinal);
 
     private static IReadOnlyList<CatalogueTeam> LoadTeams()
     {
