@@ -157,11 +157,18 @@
             @name
             @if (team is not null)
             {
-                <span class="team-group">@GetTeamGroup(team)</span>
+                <span class="team-group">
+                    @if (team.League is { } league)
+                    {
+                        var leagueId = (int)league;
+                        <a href="/tables/@leagueId">@TablesService.GetLeagueName(leagueId)</a>
+                    }
+                    else
+                    {
+                        @:International
+                    }
+                </span>
             }
         </div>
     </div>;
-
-    private static string? GetTeamGroup(CatalogueTeam team) =>
-        team.League is { } league ? TablesService.GetLeagueName((int)league) : "International";
 }
