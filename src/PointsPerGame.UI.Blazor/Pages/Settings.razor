@@ -4,12 +4,13 @@
 <PageTitle>Settings | Points Per Game</PageTitle>
 
 <div class="settings-page">
-    <nav aria-label="Settings navigation">
-        <a href="/">Home</a>
-    </nav>
-
-    <h1>Settings</h1>
-    <p class="settings-intro">Changes are saved in this browser.</p>
+    <header class="page-header">
+        <nav aria-label="Settings navigation">
+            <a href="/">Home</a>
+        </nav>
+        <h1>Settings</h1>
+        <p>Changes are saved in this browser.</p>
+    </header>
 
     <section aria-labelledby="appearance-heading">
         <h2 id="appearance-heading">Appearance</h2>
@@ -21,7 +22,13 @@
                     <input type="radio" name="theme" value="@option.Value"
                            checked="@(preferences?.Theme == option.Value)"
                            @onchange='() => UpdateAsync("set", "theme", option.Value)' />
-                    @option.Label
+                    <span>
+                        @option.Label
+                        @if (option.Value is "light" or "dark")
+                        {
+                            <span class="system-default-label" data-color-scheme="@option.Value"> (system default)</span>
+                        }
+                    </span>
                 </label>
             }
         </fieldset>
@@ -61,6 +68,7 @@
 
     private static readonly (string Value, string Label)[] themes =
     [
+        ("system", "Device setting (default)"),
         ("light", "Light"),
         ("dark", "Dark"),
     ];

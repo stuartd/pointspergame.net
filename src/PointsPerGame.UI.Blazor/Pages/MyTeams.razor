@@ -11,8 +11,12 @@
 <PageTitle>@TeamPageTitle</PageTitle>
 
 <div class="my-teams-page">
-    <a href="/">Home</a>
-    <h1>@TeamPageTitle</h1>
+    <header class="page-header">
+        <nav aria-label="Team navigation">
+            <a href="/">Home</a>
+        </nav>
+        <h1>@TeamPageTitle</h1>
+    </header>
 
     @if (savedNames is null)
     {

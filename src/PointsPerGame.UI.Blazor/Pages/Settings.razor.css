@@ -4,26 +4,13 @@
     max-width: 34rem;
 }
 
-.settings-page h1 {
-    font-size: clamp(2rem, 3vw, 2.5rem);
-    line-height: 1.15;
-    margin: 1rem 0 0.5rem;
-}
-
-.settings-intro {
-    color: var(--muted-text);
-    margin: 0;
-}
-
 .settings-page section {
     border-top: 1px solid var(--table-border);
-    margin-top: 1.5rem;
     padding-top: 1.25rem;
 }
 
-.settings-page h2 {
-    font-size: 1.35rem;
-    margin: 0 0 0.75rem;
+.settings-page section + section {
+    margin-top: 1.5rem;
 }
 
 .settings-page fieldset {
@@ -53,6 +40,22 @@
     height: 1.125rem;
     margin: 0;
     width: 1.125rem;
+}
+
+.system-default-label {
+    display: none;
+}
+
+@media (prefers-color-scheme: light) {
+    .system-default-label[data-color-scheme="light"] {
+        display: inline;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .system-default-label[data-color-scheme="dark"] {
+        display: inline;
+    }
 }
 
 .match-page-option {

@@ -91,6 +91,36 @@ a:focus {
     outline: none;
 }
 
+.page-header {
+    display: grid;
+    gap: 0.5rem;
+    line-height: 1.25;
+    margin-bottom: 1.5rem;
+}
+
+.page-header nav a {
+    font-size: 1.375rem;
+    font-weight: 400;
+}
+
+.page-header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.page-header p {
+    color: var(--muted-text);
+    font-size: 1rem;
+    margin: 0;
+}
+
+:is(.settings-page, .my-teams-page) h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+}
+
 .notice {
     background: var(--notice-background);
     border: 1px solid var(--notice-border);

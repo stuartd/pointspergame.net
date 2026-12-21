@@ -1,18 +1,9 @@
 .my-teams-page {
-    margin: 1.25rem 0;
     font-size: 1rem;
 }
 
 .my-teams-page section + section {
     margin-top: 2rem;
-}
-
-h1 {
-    margin: 0.75rem 0 1.5rem;
-}
-
-h2 {
-    margin: 0 0 0.75rem;
 }
 
 input,
