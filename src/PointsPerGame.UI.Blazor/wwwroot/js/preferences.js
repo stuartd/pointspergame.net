@@ -4,7 +4,8 @@
         teamLink: "points-per-game-team-link",
         matchPage: "points-per-game-match-page",
     };
-    const themes = ["light", "dark"];
+    const themeOverrides = ["light", "dark"];
+    const devicePrefersDark = window.matchMedia("(prefers-color-scheme: dark)");
     const destinations = ["fixtures", "results", "team"];
     const temporaryValues = new Map();
 
@@ -36,11 +37,14 @@
     }
 
     function readTheme() {
-        return readValue(keys.theme) === "dark" ? "dark" : "light";
+        const value = readValue(keys.theme);
+        return themeOverrides.includes(value) ? value : "system";
     }
 
     function applyTheme() {
-        document.documentElement.dataset.theme = readTheme();
+        const theme = readTheme();
+        const deviceTheme = devicePrefersDark.matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme === "system" ? deviceTheme : theme;
     }
 
     function readTeamLink() {
@@ -73,10 +77,10 @@
         let saved;
         switch (name) {
             case "theme":
-                if (!themes.includes(value)) {
+                if (value !== "system" && !themeOverrides.includes(value)) {
                     throw new Error("Invalid theme");
                 }
-                saved = writeValue(keys.theme, value);
+                saved = writeValue(keys.theme, value === "system" ? null : value);
                 applyTheme();
                 break;
             case "teamLink":
@@ -106,10 +110,11 @@
 
     const url = new URL(window.location.href);
     const requestedTheme = url.searchParams.get("mode");
-    if (themes.includes(requestedTheme)) {
+    if (themeOverrides.includes(requestedTheme)) {
         writeValue(keys.theme, requestedTheme);
     }
     applyTheme();
+    devicePrefersDark.addEventListener("change", applyTheme);
 
     const commands = [...url.searchParams].filter(([key]) => key.toLowerCase() === "team-link");
     if (commands.length > 0) {
