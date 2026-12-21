@@ -205,6 +205,12 @@
             @if (team is not null)
             {
                 <span class="team-group">
+                    @if (fixturesUrl is not null)
+                    {
+                        <a href="@fixturesUrl" aria-label="@($"Fixtures for {name} on The Guardian")">Fixtures</a>
+                        <a href="@GuardianTeamLinks.ForDestination(fixturesUrl, TeamLinkDestination.Results)"
+                           aria-label="@($"Results for {name} on The Guardian")">Results</a>
+                    }
                     @if (team.League is { } league)
                     {
                         var leagueId = (int)league;
@@ -213,12 +219,6 @@
                     else
                     {
                         <span>International</span>
-                    }
-                    @if (fixturesUrl is not null)
-                    {
-                        <a href="@fixturesUrl" aria-label="@($"Fixtures for {name} on The Guardian")">Fixtures</a>
-                        <a href="@GuardianTeamLinks.ForDestination(fixturesUrl, TeamLinkDestination.Results)"
-                           aria-label="@($"Results for {name} on The Guardian")">Results</a>
                     }
                 </span>
             }
