@@ -12,28 +12,8 @@
     margin: 0.75rem 0 0;
 }
 
-.team-intro {
-    border-inline-start: 2px solid var(--table-border);
-    margin-top: 1rem;
-    max-width: 55ch;
-    padding-inline-start: 0.75rem;
-}
-
-.team-intro h2 {
-    font-size: 1.125rem;
-    line-height: 1.35;
-    margin: 0;
-}
-
-.team-intro p {
-    font-size: 1rem;
-    line-height: 1.5;
-    margin: 0.25rem 0;
-}
-
-.team-intro a {
-    font-size: 1rem;
-    font-weight: 600;
+.team-section h2 a {
+    font: inherit;
 }
 
 .settings-link {

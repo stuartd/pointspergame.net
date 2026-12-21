@@ -13,23 +13,26 @@
     <header class="page-intro">
         <h1>Points Per Game</h1>
         <p class="tagline">Football league tables, sorted by points per game.</p>
-        @if (savedTeamCount == 0)
+    </header>
+
+    <hr class="intro-divider" />
+
+    <section class="page-section team-section" aria-labelledby="team-heading">
+        @if (savedTeamNames is [])
         {
-            <section class="team-intro" aria-labelledby="team-intro-heading">
-                <h2 id="team-intro-heading">Follow your team</h2>
-                <p>Pick your team to highlight it in the league tables and get quick links to its fixtures and recent results.</p>
-                <a href="/my-team">Choose your team</a>
-            </section>
+            <h2 id="team-heading">Follow your team</h2>
+            <p class="body-text">Pick your team to highlight it in the league tables and get quick links to its fixtures and recent results.</p>
+            <p class="body-text"><a href="/my-team">Choose your team</a></p>
         }
-        else if (savedTeamCount > 1)
+        else if (savedTeamNames is { Length: > 1 })
         {
-            <p><a href="/my-teams">My teams</a></p>
+            <h2 id="team-heading"><a href="/my-teams">My teams</a></h2>
         }
         else
         {
-            <p><a href="/my-team">My team</a></p>
+            <h2 id="team-heading"><a href="/my-team">@(savedTeamNames is [var teamName] ? teamName : "My team")</a></h2>
         }
-    </header>
+    </section>
 
     <hr class="intro-divider" />
 
@@ -136,7 +139,7 @@
     private string? MatchPage { get; set; }
 
     private IReadOnlyList<LeagueLink>? links;
-    private int? savedTeamCount;
+    private string[]? savedTeamNames;
 
     private bool? RequestedMatchPages => bool.TryParse(MatchPage, out var enabled) ? enabled : null;
 
@@ -162,8 +165,7 @@
 
         try
         {
-            var savedTeams = await JSRuntime.InvokeAsync<string[]>("myTeams.read");
-            savedTeamCount = savedTeams.Length;
+            savedTeamNames = await JSRuntime.InvokeAsync<string[]>("myTeams.read");
             StateHasChanged();
         }
         catch (Exception exception) when (exception is JSException or JSDisconnectedException)
