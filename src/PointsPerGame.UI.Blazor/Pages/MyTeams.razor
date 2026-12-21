@@ -1,3 +1,4 @@
+@page "/my-team"
 @page "/my-teams"
 @using System.Globalization
 @using PointsPerGame.Core.Mappings
@@ -7,23 +8,23 @@
 @inject IJSRuntime JSRuntime
 @inject LiveTeamCatalogue LiveTeamCatalogue
 
-<PageTitle>My teams</PageTitle>
+<PageTitle>@TeamPageTitle</PageTitle>
 
 <div class="my-teams-page">
     <a href="/">Home</a>
-    <h1>My teams</h1>
+    <h1>@TeamPageTitle</h1>
 
     @if (savedNames is null)
     {
-        <p role="status">@(feedback ?? "Loading your teams…")</p>
+        <p role="status">@(feedback ?? "Loading…")</p>
     }
     else
     {
         <section aria-labelledby="saved-teams-heading">
-            <h2 id="saved-teams-heading">Saved teams</h2>
+            <h2 id="saved-teams-heading">@(HasMultipleSavedTeams ? "Saved teams" : "Saved team")</h2>
             @if (savedNames.Length == 0)
             {
-                <p>No teams saved yet.</p>
+                <p>No team saved yet.</p>
             }
             else
             {
@@ -93,6 +94,9 @@
     private bool refreshingCatalogue;
     private string? feedback;
 
+    private bool HasMultipleSavedTeams => savedNames?.Length > 1;
+    private string TeamPageTitle => HasMultipleSavedTeams ? "My teams" : "My team";
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
@@ -106,7 +110,7 @@
         }
         catch (JSException)
         {
-            feedback = "My teams needs access to browser storage. Allow storage for this site and reload.";
+            feedback = "Allow browser storage for this site and reload to use this feature.";
         }
         catch (JSDisconnectedException)
         {
@@ -170,7 +174,7 @@
         }
         catch (JSException)
         {
-            feedback ??= "Your teams could not be saved. Try again.";
+            feedback ??= "Your change could not be saved. Try again.";
         }
         catch (JSDisconnectedException)
         {
