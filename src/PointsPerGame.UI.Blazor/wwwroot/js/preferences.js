@@ -6,6 +6,7 @@
     };
     const themeOverrides = ["light", "dark"];
     const devicePrefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
     const destinations = ["fixtures", "results", "team"];
     const temporaryValues = new Map();
 
@@ -45,6 +46,7 @@
         const theme = readTheme();
         const deviceTheme = devicePrefersDark.matches ? "dark" : "light";
         document.documentElement.dataset.theme = theme === "system" ? deviceTheme : theme;
+        colorSchemeMeta?.setAttribute("content", theme === "light" ? "light only" : "light dark");
     }
 
     function readTeamLink() {
@@ -114,7 +116,11 @@
         writeValue(keys.theme, requestedTheme);
     }
     applyTheme();
-    devicePrefersDark.addEventListener("change", applyTheme);
+    if (devicePrefersDark.addEventListener) {
+        devicePrefersDark.addEventListener("change", applyTheme);
+    } else {
+        devicePrefersDark.addListener?.(applyTheme);
+    }
 
     const commands = [...url.searchParams].filter(([key]) => key.toLowerCase() === "team-link");
     if (commands.length > 0) {
