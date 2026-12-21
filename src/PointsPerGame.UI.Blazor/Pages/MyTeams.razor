@@ -169,6 +169,11 @@
         try
         {
             savedNames = await JSRuntime.InvokeAsync<string[]>("myTeams.update", name, add);
+            if (add)
+            {
+                search = "";
+            }
+
             feedback = add ? $"Added {name}." : $"Removed {name}.";
             await searchInput.FocusAsync();
         }
