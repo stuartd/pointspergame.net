@@ -12,7 +12,11 @@
     margin: 0.75rem 0 0;
 }
 
-.team-section h2 a {
+my-teams-summary {
+    display: block;
+}
+
+.team-section ::deep h2 a {
     font: inherit;
 }
 
@@ -35,7 +39,8 @@
     margin-top: 0;
 }
 
-.page-section h2 {
+.page-section h2,
+.team-section ::deep h2 {
     font-size: 1.5rem;
     line-height: 1.25;
     margin: 0 0 1rem;
@@ -76,14 +81,16 @@
     line-height: 1.5;
 }
 
-.body-text {
+.body-text,
+.team-section ::deep .body-text {
     max-width: 65ch;
     font-size: 1.125rem;
     line-height: 1.6;
     margin: 0;
 }
 
-.body-text + .body-text {
+.body-text + .body-text,
+.team-section ::deep .body-text + .body-text {
     margin-top: 1rem;
 }
 
@@ -91,7 +98,8 @@
     font-size: 1rem;
 }
 
-a {
+a,
+.team-section ::deep a {
     font-size: 1.125rem;
     line-height: 1.5;
     text-underline-offset: 0.15em;

@@ -40,5 +40,48 @@
         return saved;
     }
 
+    function teamLink(href, label) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        return link;
+    }
+
+    // The empty host belongs to Blazor. Its contents are rendered synchronously
+    // in the browser, including when Blazor inserts it during navigation.
+    customElements.define("my-teams-summary", class extends HTMLElement {
+        connectedCallback() {
+            let names;
+            try {
+                names = read();
+            } catch {
+                // Keep the generic link available if browser storage is blocked.
+            }
+
+            const heading = document.createElement("h2");
+            heading.id = "team-heading";
+
+            if (names?.length === 0) {
+                heading.textContent = "Follow your team";
+
+                const description = document.createElement("p");
+                description.className = "body-text";
+                description.textContent = "Pick your team to highlight it in the league tables and get quick links to its fixtures and recent results.";
+
+                const chooseTeam = document.createElement("p");
+                chooseTeam.className = "body-text";
+                chooseTeam.append(teamLink("/my-team", "Choose your team"));
+
+                this.replaceChildren(heading, description, chooseTeam);
+            } else {
+                const link = names?.length > 1
+                    ? teamLink("/my-teams", "My teams")
+                    : teamLink("/my-team", names?.[0] ?? "My team");
+                heading.append(link);
+                this.replaceChildren(heading);
+            }
+        }
+    });
+
     window.myTeams = { read, update };
 })();

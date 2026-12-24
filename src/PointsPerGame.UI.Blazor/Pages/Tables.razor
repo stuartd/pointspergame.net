@@ -18,19 +18,10 @@
     <hr class="intro-divider" />
 
     <section class="page-section team-section" aria-labelledby="team-heading">
-        @if (savedTeamNames is [])
+        <my-teams-summary></my-teams-summary>
+        @if (!RendererInfo.IsInteractive)
         {
-            <h2 id="team-heading">Follow your team</h2>
-            <p class="body-text">Pick your team to highlight it in the league tables and get quick links to its fixtures and recent results.</p>
-            <p class="body-text"><a href="/my-team">Choose your team</a></p>
-        }
-        else if (savedTeamNames is { Length: > 1 })
-        {
-            <h2 id="team-heading"><a href="/my-teams">My teams</a></h2>
-        }
-        else
-        {
-            <h2 id="team-heading"><a href="/my-team">@(savedTeamNames is [var teamName] ? teamName : "My team")</a></h2>
+            <noscript><h2 id="team-heading"><a href="/my-team">My team</a></h2></noscript>
         }
     </section>
 
@@ -139,7 +130,6 @@
     private string? MatchPage { get; set; }
 
     private IReadOnlyList<LeagueLink>? links;
-    private string[]? savedTeamNames;
 
     private bool? RequestedMatchPages => bool.TryParse(MatchPage, out var enabled) ? enabled : null;
 
@@ -154,24 +144,6 @@
     protected override async Task OnInitializedAsync()
     {
         links = await TablesService.GetLeagueLinksAsync();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender)
-        {
-            return;
-        }
-
-        try
-        {
-            savedTeamNames = await JSRuntime.InvokeAsync<string[]>("myTeams.read");
-            StateHasChanged();
-        }
-        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
-        {
-            // Keep the My team link available if browser storage cannot be read.
-        }
     }
 
     protected override async Task OnParametersSetAsync()
